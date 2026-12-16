@@ -155,6 +155,11 @@
     "reminderBody": "Abre RUTA para comenzar a grabar tu viaje.",
     "recordingChannel": "Estado de Grabación",
     "recordingTitle": "RUTA Grabando",
-    "recordingBody": "Grabando datos de sensores en progreso."
+    "recordingBody": "Grabando datos de sensores en progreso.",
+    "inactivityChannel": "Recordatorios de inactividad",
+    "inactivityTitle": "Grabación aún activa",
+    "inactivityBody1": "Sin movimiento durante %{minutes} min. ¿Terminaste tu viaje?",
+    "inactivityBody2": "Sigue grabando tras %{minutes} min sin movimiento. Si tu viaje terminó, detén la grabación.",
+    "inactivityBody3": "Sin movimiento durante %{minutes} min. Por favor detén la grabación y sube tus datos."
   }
 }

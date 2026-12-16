@@ -14,6 +14,18 @@ export type GpsSample = {
   speed?: number | null;
 };
 
+type BackgroundLocationListener = (sample: GpsSample) => void;
+const backgroundLocationListeners = new Set<BackgroundLocationListener>();
+
+// Lets the running app react to fixes received by the background task
+// (e.g. the inactivity detector), in addition to storing them.
+export function addBackgroundLocationListener(listener: BackgroundLocationListener): () => void {
+  backgroundLocationListeners.add(listener);
+  return () => {
+    backgroundLocationListeners.delete(listener);
+  };
+}
+
 class BackgroundGPSManager {
   private isInitialized = false;
   private isTaskDefined = false;
@@ -55,6 +67,9 @@ class BackgroundGPSManager {
                 altitude: loc.coords.altitude,
                 speed: loc.coords.speed,
               }));
+              for (const sample of newGps) {
+                backgroundLocationListeners.forEach((listener) => listener(sample));
+              }
               await AsyncStorage.setItem(GPS_STORAGE_KEY, JSON.stringify([...existingGps, ...newGps]));
             } catch (e) {
               console.log('[BackgroundGPS] Error storing GPS:', e);

@@ -55,11 +55,12 @@ export default function RecordScreen() {
     error,
     startRecording,
     stopRecording,
-    latestSpeedRef,
+    latestPositionRef,
+    gpsActiveRef,
   } = useSensorRecorder(vehicle || 'unknown', backgroundGpsEnabled);
 
   usePersistentNotification(isRecording);
-  useInactivityDetector(isRecording, latestSpeedRef);
+  useInactivityDetector(isRecording, latestPositionRef, gpsActiveRef);
 
   useEffect(() => {
     if (!vehicle) {

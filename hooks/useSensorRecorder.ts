@@ -6,7 +6,7 @@ import * as Location from 'expo-location';
 import { Accelerometer, Gyroscope, Magnetometer } from 'expo-sensors';
 import { Platform } from 'react-native';
 import { getFreeStorageMB } from '../utils/storage';
-import { backgroundGpsManager, GpsSample } from '../utils/backgroundGps';
+import { addBackgroundLocationListener, backgroundGpsManager, GpsSample } from '../utils/backgroundGps';
 
 type SensorSample = {
   t: number; // timestamp ms
@@ -38,8 +38,17 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
   const gpsCsvPathRef = useRef<string>('');
   const flushTimerRef = useRef<NodeJS.Timer | null>(null);
   const backgroundGpsEnabledRef = useRef<boolean>(false);
-  const latestSpeedRef = useRef<number>(0);
+  // Latest GPS fix (foreground or background) and whether any GPS source is running;
+  // used by the inactivity detector.
+  const latestPositionRef = useRef<GpsSample | null>(null);
+  const gpsActiveRef = useRef(false);
+  const backgroundGpsRunningRef = useRef(false);
+  const backgroundListenerUnsubRef = useRef<(() => void) | null>(null);
   const isRecordingRef = useRef(false);
+
+  const updateGpsActive = () => {
+    gpsActiveRef.current = !!locationSubRef.current || backgroundGpsRunningRef.current;
+  };
 
   useEffect(() => {
     (async () => {
@@ -124,6 +133,10 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
       sensorDataRef.current = [];
       gpsDataRef.current = [];
       backgroundGpsEnabledRef.current = enableBackgroundGps;
+      latestPositionRef.current = null;
+      backgroundListenerUnsubRef.current = addBackgroundLocationListener((sample) => {
+        latestPositionRef.current = sample;
+      });
 
       Accelerometer.setUpdateInterval(100);
       Gyroscope.setUpdateInterval(100);
@@ -166,14 +179,17 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
                 altitude: c.altitude,
                 speed: c.speed,
               });
-              latestSpeedRef.current = c.speed ?? 0;
+              latestPositionRef.current = { t: Date.now(), latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy };
             }
           );
+          updateGpsActive();
 
           if (enableBackgroundGps) {
             console.log('[useSensorRecorder] Starting background GPS tracking...');
             const bgResult = await backgroundGpsManager.startBackgroundTracking();
             if (bgResult.success) {
+              backgroundGpsRunningRef.current = true;
+              updateGpsActive();
               console.log('[useSensorRecorder] Background GPS started successfully');
             } else {
               console.log('[useSensorRecorder] Background GPS failed to start, continuing with foreground only');
@@ -193,6 +209,7 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
         } catch (e) {
           console.log('stopGps error', e);
         }
+        updateGpsActive();
       };
 
       const sub = Network.addNetworkStateListener(async (state) => {
@@ -252,6 +269,13 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
         }
         locationSubRef.current = null;
       }
+
+      if (backgroundListenerUnsubRef.current) {
+        backgroundListenerUnsubRef.current();
+        backgroundListenerUnsubRef.current = null;
+      }
+      backgroundGpsRunningRef.current = false;
+      updateGpsActive();
 
       if (backgroundGpsEnabledRef.current) {
         console.log('[useSensorRecorder] Stopping background GPS tracking...');
@@ -337,6 +361,7 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
     startRecording,
     stopRecording,
     rideInfo,
-    latestSpeedRef,
+    latestPositionRef,
+    gpsActiveRef,
   };
 }

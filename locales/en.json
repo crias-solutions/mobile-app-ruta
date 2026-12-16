@@ -155,6 +155,11 @@
     "reminderBody": "Open RUTA to start recording your ride.",
     "recordingChannel": "Recording Status",
     "recordingTitle": "RUTA Recording",
-    "recordingBody": "Recording sensor data in progress."
+    "recordingBody": "Recording sensor data in progress.",
+    "inactivityChannel": "Inactivity reminders",
+    "inactivityTitle": "Recording still active",
+    "inactivityBody1": "No movement for %{minutes} min. Have you finished your trip?",
+    "inactivityBody2": "Still recording after %{minutes} min without movement. If your trip is over, stop the recording.",
+    "inactivityBody3": "No movement for %{minutes} min. Please stop the recording and upload your data."
   }
 }
