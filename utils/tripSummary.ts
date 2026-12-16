@@ -84,7 +84,6 @@ export function computeTripSummary(gpsPoints: GpsPoint[]): TripSummary {
   let stops = 0;
 
   let prevSpeedMs = 0;
-  let prevTime = points[0].t;
 
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1];
@@ -117,7 +116,6 @@ export function computeTripSummary(gpsPoints: GpsPoint[]): TripSummary {
       prevSpeedMs = speedMs;
     }
 
-    prevTime = curr.t;
   }
 
   const firstTime = points[0].t;

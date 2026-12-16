@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> RUTA Mobile - citizen science sensor data collection (v2.1.1)
+> RUTA Mobile - citizen science sensor data collection (v2.2.1)
 
 ## Dev Commands
 
@@ -46,7 +46,7 @@ services/         # API/Supabase integrations
 utils/            # Utilities (tripSummary.ts, storage.ts, etc.)
 components/       # Reusable UI components
 locales/          # i18n JSON (en.json, es.json)
-style/            # Style utilities
+styles/           # Shared styles
 ```
 
 ## Data Collection

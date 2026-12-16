@@ -50,7 +50,7 @@ export function useSensorRecorder(vehicle: string, enableBackgroundGps: boolean 
           setCanRecord(false);
           return;
         }
-        const { status: motionStatus } = await Location.getForegroundPermissionsAsync();
+        await Location.getForegroundPermissionsAsync();
         setCanRecord(true);
       } catch (e) {
         console.log('init check error', e);

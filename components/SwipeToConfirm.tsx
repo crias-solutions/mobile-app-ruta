@@ -1,6 +1,6 @@
 
-import { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, runOnJS } from 'react-native-reanimated';
 import { colors } from '../styles/commonStyles';

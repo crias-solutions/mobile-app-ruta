@@ -14,7 +14,6 @@ interface VehicleCardProps {
 }
 
 export default function VehicleCard({
-  id,
   label,
   icon,
   category,

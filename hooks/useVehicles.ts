@@ -1,6 +1,6 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DEFAULT_VEHICLES, VehicleId, VehicleItem } from '../data/vehicles';
 
 const ENABLED_KEY = 'vehicles_enabled_map_v1';

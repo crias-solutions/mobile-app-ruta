@@ -1,6 +1,6 @@
 
 import { router } from 'expo-router';
-import { ScrollView, View, Text, Alert, Platform } from 'react-native';
+import { ScrollView, View, Text } from 'react-native';
 import { useEffect } from 'react';
 import { commonStyles, colors, buttonStyles } from '../styles/commonStyles';
 import { useConsent } from '../hooks/useConsent';

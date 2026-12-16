@@ -1,23 +1,22 @@
 # Mobile App Ruta
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React Native](https://img.shields.io/badge/React_Native-0.76-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev/)
-[![Expo](https://img.shields.io/badge/Expo-52-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
+[![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?style=flat-square&logo=react&logoColor=black)](https://reactnative.dev/)
+[![Expo](https://img.shields.io/badge/Expo-54-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
 
-A mobile application for tracking and visualizing GPS trip data, enabling users to analyze their routes and travel patterns.
+A mobile application that records GPS and motion sensor data during trips for a citizen science mobility study.
 
 ---
 
 ## Why
 
-This app enables developers and users to visualize GPS trip data instantly by parsing location data and rendering it on interactive maps.
+Mobility research needs real trip data. This app lets volunteers collect it anonymously from their phones.
 
 ## What
 
-- Real-time GPS tracking and visualization
-- Interactive map display of routes
-- Trip data import and analysis
-- Export capabilities for various formats
+- Record GPS, accelerometer, gyroscope and magnetometer data
+- Show a summary after each trip
+- Upload trip data to Supabase
 
 ---
 
@@ -27,15 +26,11 @@ This app enables developers and users to visualize GPS trip data instantly by pa
 
 - Node.js 20+
 - npm or yarn
-- Expo CLI
 - Android Studio (for Android development)
 
 ### Installation
 
 ```bash
-# Install Expo CLI globally
-npm install -g expo-cli
-
 # Install project dependencies
 npm install
 ```
@@ -84,8 +79,8 @@ eas build:list
 
 | Technology | Version |
 |------------|---------|
-| Expo | 52 |
-| React Native | 0.76 |
+| Expo | 54 |
+| React Native | 0.81 |
 | TypeScript | 5.6 |
 | Node.js | 20+ |
 

@@ -1,6 +1,6 @@
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Alert, Platform, ActivityIndicator, ScrollView, Switch, BackHandler } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Alert, ActivityIndicator, ScrollView, Switch, BackHandler } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import Button from '../components/Button';
 import SwipeToConfirm from '../components/SwipeToConfirm';
@@ -55,7 +55,6 @@ export default function RecordScreen() {
     error,
     startRecording,
     stopRecording,
-    rideInfo,
     latestSpeedRef,
   } = useSensorRecorder(vehicle || 'unknown', backgroundGpsEnabled);
 
@@ -201,33 +200,6 @@ export default function RecordScreen() {
           },
         },
       ]
-    );
-  };
-
-  const askFeedback = (rideId: string) => {
-    console.log('Asking for feedback with rideId:', rideId);
-    Alert.alert(
-      i18n.t('feedback.localFeedbackTitle'),
-      i18n.t('feedback.localFeedbackMessage'),
-      [
-        { 
-          text: i18n.t('common.no'), 
-          style: 'cancel',
-          onPress: () => {
-            console.log('User declined feedback, navigating to vehicle');
-            router.replace('/vehicle');
-          }
-        },
-        { 
-          text: i18n.t('common.yes'), 
-          style: 'default',
-          onPress: () => {
-            console.log('User accepted feedback, navigating to feedback screen');
-            router.replace({ pathname: '/feedback', params: { rideId } });
-          }
-        },
-      ],
-      { cancelable: false }
     );
   };
 

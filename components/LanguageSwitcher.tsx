@@ -1,7 +1,7 @@
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../styles/commonStyles';
-import i18n, { changeLanguageAndNotify as changeLanguage, getCurrentLanguage } from '../utils/i18n';
+import { changeLanguageAndNotify as changeLanguage, getCurrentLanguage } from '../utils/i18n';
 import { useState, useEffect } from 'react';
 
 export default function LanguageSwitcher() {
