@@ -18,7 +18,10 @@ type UploadArgs = {
   metadata: Record<string, any>;
 };
 
-export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: UploadArgs) {
+// 'uploaded' is the only status that means the ride is safely stored in Supabase.
+export type UploadStatus = 'uploaded' | 'offline' | 'readError' | 'skipped' | 'failed';
+
+export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: UploadArgs): Promise<UploadStatus> {
   console.log('uploadRide called', { sensorCsvPath, gpsCsvPath });
 
   try {
@@ -26,7 +29,7 @@ export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: Upload
     const online = !!(state.isConnected && state.isInternetReachable !== false);
     if (!online) {
       Alert.alert('Offline', 'You appear to be offline. Please connect to the internet and try again.');
-      return;
+      return 'offline';
     }
   } catch (e) {
     console.log('Network state error', e);
@@ -38,7 +41,7 @@ export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: Upload
   } catch (e) {
     console.log('Failed to read sensor CSV', e);
     Alert.alert('Read error', 'Could not read the sensor CSV file from local storage.');
-    return;
+    return 'readError';
   }
   let gpsCsv = '';
   try {
@@ -46,7 +49,7 @@ export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: Upload
   } catch (e) {
     console.log('Failed to read GPS CSV', e);
     Alert.alert('Read error', 'Could not read the GPS CSV file from local storage.');
-    return;
+    return 'readError';
   }
 
   const { trimmedCsv: gpsCsvTrimmed, newCount: gpsCountTrimmed, newStartTime: gpsStartTime, shouldUpload } = stripEndpointGpsPoints(gpsCsv);
@@ -57,7 +60,7 @@ export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: Upload
       i18n.t('feedback.uploadSkipped'),
       i18n.t('feedback.uploadSkippedMessage')
     );
-    return;
+    return 'skipped';
   }
 
   const metadataUpdated: Record<string, any> = { ...metadata };
@@ -81,11 +84,11 @@ export async function uploadRide({ sensorCsvPath, gpsCsvPath, metadata }: Upload
     const inserted = await insertRideUpload(row);
     console.log('Ride uploaded to Supabase', inserted);
     Alert.alert('Upload complete', 'Your ride CSV data has been synced to Supabase successfully.');
-    return inserted;
+    return 'uploaded';
   } catch (e: any) {
     console.log('Supabase upload failed', e);
     Alert.alert('Upload failed', e?.message || 'Unknown error uploading to Supabase.');
-    return;
+    return 'failed';
   }
 }
 

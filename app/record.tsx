@@ -96,15 +96,22 @@ export default function RecordScreen() {
             if (result) {
               const { uploadRide } = await import('../services/uploader');
               const dir = FileSystem.documentDirectory + 'rides/' + result.rideId;
+              let status = 'failed';
               try {
-                await uploadRide({ sensorCsvPath: result.sensorCsvPath, gpsCsvPath: result.gpsCsvPath, metadata: result.metadata });
+                status = await uploadRide({ sensorCsvPath: result.sensorCsvPath, gpsCsvPath: result.gpsCsvPath, metadata: result.metadata });
               } catch (e: any) {
                 Alert.alert(i18n.t('record.uploadFailed'), i18n.t('record.uploadFailedMessage'));
               }
-              try {
-                await FileSystem.deleteAsync(dir, { idempotent: true });
-              } catch (e) {
-                console.log('Error deleting ride directory:', e);
+              // Only delete local files once the ride is safely in Supabase;
+              // otherwise keep them on the device so the data is not lost.
+              if (status === 'uploaded') {
+                try {
+                  await FileSystem.deleteAsync(dir, { idempotent: true });
+                } catch (e) {
+                  console.log('Error deleting ride directory:', e);
+                }
+              } else {
+                console.log('Upload did not complete (' + status + '), keeping ride files at', dir);
               }
             }
             setFinishing(false);
