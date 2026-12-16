@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> RUTA Mobile - citizen science sensor data collection (v2.2.1)
+> RUTA Mobile - citizen science sensor data collection (v2.2.2)
 
 ## Dev Commands
 
