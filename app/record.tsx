@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { View, Text, Alert, ActivityIndicator, ScrollView, Switch, BackHandler } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import { useLocalSearchParams, useNavigation, router } from 'expo-router';
 import Button from '../components/Button';
 import SwipeToConfirm from '../components/SwipeToConfirm';
 import { colors, commonStyles, buttonStyles } from '../styles/commonStyles';
@@ -18,6 +18,7 @@ const BACKGROUND_GPS_KEY = 'background_gps_enabled';
 
 export default function RecordScreen() {
   const { vehicle } = useLocalSearchParams<{ vehicle?: string }>();
+  const navigation = useNavigation();
   const [started, setStarted] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [showFeedbackOptions, setShowFeedbackOptions] = useState(false);
@@ -123,6 +124,13 @@ export default function RecordScreen() {
     );
   };
 
+  // iOS: the swipe-back gesture would leave the screen without asking,
+  // so disable it while a recording is running.
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !isRecording });
+  }, [navigation, isRecording]);
+
+  // Android: ask before the hardware back button leaves a running recording.
   useEffect(() => {
     if (isRecording) {
       const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -245,7 +253,7 @@ export default function RecordScreen() {
           />
           <Button 
             text={i18n.t('common.back')} 
-            onPress={isRecording ? confirmLeave : () => router.back()} 
+            onPress={() => router.back()} 
             style={[buttonStyles.backButton, { marginTop: 10 }]} 
           />
           
@@ -298,6 +306,12 @@ export default function RecordScreen() {
           trackColor="#1e2a44"
           thumbColor="#64B5F6"
           onConfirmed={confirmStop}
+        />
+        <Button
+          text={i18n.t('common.back')}
+          onPress={confirmLeave}
+          disabled={finishing}
+          style={[buttonStyles.backButton, { marginTop: 20 }]}
         />
         {finishing && (
           <Text style={[commonStyles.text, { marginTop: 10 }]}>
