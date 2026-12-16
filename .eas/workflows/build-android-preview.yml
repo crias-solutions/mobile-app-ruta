@@ -1,0 +1,18 @@
+# Builds the Android preview APK on EAS (eas.json "preview" profile)
+# whenever a version tag such as v2.2.2 is pushed to GitHub.
+# Needs the Expo GitHub app linked to this repository.
+# Manual run (needs `eas login`): eas workflow:run .eas/workflows/build-android-preview.yml
+name: Android preview build
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build_android_preview:
+    name: Build Android preview APK
+    type: build
+    params:
+      platform: android
+      profile: preview
